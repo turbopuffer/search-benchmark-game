@@ -45,6 +45,8 @@ class ThroughputTests(unittest.TestCase):
              64, [1, 2, 4], "plateau", 1),
             ("recovery", {1: 100, 2: 101, 4: 200, 8: 400, 6: 300},
              8, [1, 2, 4, 8, 6], "worker_cap", 8),
+            ("skip", {1: 100, 2: 200, 4: None, 6: 300},
+             6, [1, 2, 4, 6], "worker_cap", 6),
         ]
         for name, scores, cap, expected, reason, best in cases:
             with self.subTest(name=name):
@@ -91,16 +93,25 @@ class ThroughputTests(unittest.TestCase):
 
     def test_failure_during_warmup_releases_other_workers(self):
         clients = []
+        overlap = threading.Barrier(2, timeout=5)
 
         def create(engine):
             client = Mock()
-            client.query.return_value = None if not clients else 1
+
+            def query(text, command):
+                if client.query.call_count == 1:
+                    overlap.wait()
+                    if text == "b":
+                        return None
+                return 1
+
+            client.query.side_effect = query
             clients.append(client)
             return client
 
         with patch("throughput.SearchClient", side_effect=create):
             with self.assertRaisesRegex(ValueError, "does not support"):
-                measure("fake", "COUNT", ["a"], 2, 2, 0)
+                measure("fake", "COUNT", ["a", "b"], 2, 2, 0)
         for client in clients:
             client.close.assert_called_once()
             client.process.wait.assert_called_once()
@@ -140,6 +151,22 @@ class ThroughputTests(unittest.TestCase):
             result = json.loads(output.read_text())["results"][0]
             self.assertEqual(result["median_qps"], 20)
             self.assertEqual(result["runs"], runs)
+
+    def test_cli_logs_and_skips_failed_level(self):
+        with tempfile.TemporaryDirectory() as directory:
+            queries = Path(directory) / "queries.jsonl"
+            queries.write_text('{"query": "a", "tags": []}\n')
+            output = Path(directory) / "results.json"
+            argv = ["throughput.py", "fake", "--queries", str(queries),
+                    "--commands", "TOP_10", "--concurrency", "1", "2", "--output", str(output)]
+            runs = [ValueError("worker exited"), {"qps": 10, "latency_us": {"p50": 1, "p95": 2, "p99": 3}}]
+            stderr = io.StringIO()
+            with patch.object(sys, "argv", argv), patch("throughput.measure", side_effect=runs):
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
+                    main()
+            self.assertEqual([r["concurrency"] for r in json.loads(output.read_text())["results"]], [2])
+            self.assertIn("Skipping fake TOP_10 concurrency=1", stderr.getvalue())
+            self.assertIn("ValueError: worker exited", stderr.getvalue())
 
 
 if __name__ == "__main__":
