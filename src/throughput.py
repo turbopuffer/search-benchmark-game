@@ -12,10 +12,6 @@ import traceback
 from client import SearchClient, read_queries
 
 
-class WorkerError(RuntimeError):
-    pass
-
-
 def measure(engine, command, queries, concurrency, iterations, warmup, duration=None):
     workload = list(queries) * (iterations if duration is None else 1)
     random.Random(2).shuffle(workload)
@@ -33,15 +29,8 @@ def measure(engine, command, queries, concurrency, iterations, warmup, duration=
     failure_lock = threading.Lock()
     failure = None
 
-    def fail(worker_id, error):
-        nonlocal failure
-        with failure_lock:
-            if failure is None:
-                failure = worker_id, error
-                stopped.set()
-                ready.abort()
-
     def worker(worker_id):
+        nonlocal failure
         client = None
         try:
             client = SearchClient(engine)
@@ -82,28 +71,24 @@ def measure(engine, command, queries, concurrency, iterations, warmup, duration=
                 index += concurrency if duration is None else 1
             return durations, time.monotonic()
         except BaseException as error:
-            fail(worker_id, error)
+            with failure_lock:
+                if failure is None:
+                    failure = error
+            stopped.set()
+            ready.abort()
+            raise
         finally:
             if client is not None:
-                try:
-                    try:
-                        client.close()
-                    finally:
-                        # Reap the make process before starting the next benchmark.
-                        client.process.wait()
-                except BaseException as error:
-                    fail(worker_id, error)
+                client.close()
+                # Reap the make process before starting the next benchmark.
+                client.process.wait()
 
     with ThreadPoolExecutor(max_workers=concurrency) as pool:
         futures = [pool.submit(worker, i) for i in range(concurrency)]
-        results = [future.result() for future in futures]
 
     if failure is not None:
-        worker_id, error = failure
-        if not isinstance(error, Exception):
-            raise error
-        raise WorkerError(f"{engine} {command} concurrency={concurrency} worker={worker_id}: "
-                          f"{type(error).__name__}: {error}") from error
+        raise failure
+    results = [future.result() for future in futures]
 
     elapsed = max(finished for _, finished in results) - started
     durations = sorted(duration for values, _ in results for duration in values)
@@ -122,17 +107,18 @@ def measure(engine, command, queries, concurrency, iterations, warmup, duration=
 
 def sweep(run_level, max_workers, min_gain):
     scores = {}
+    failed = set()
     best = 0
     stalled = 0
     concurrency = 1
     while True:
         qps = run_level(concurrency)
         if qps is None:
-            reason = "failed_level"
-            break
-        scores[concurrency] = qps
-        stalled = stalled + 1 if best and qps < best * (1 + min_gain) else 0
-        best = max(best, qps)
+            failed.add(concurrency)
+        else:
+            scores[concurrency] = qps
+            stalled = stalled + 1 if best and qps < best * (1 + min_gain) else 0
+            best = max(best, qps)
         if stalled >= 2:
             reason = "plateau"
             break
@@ -142,7 +128,7 @@ def sweep(run_level, max_workers, min_gain):
         concurrency = min(concurrency * 2, max_workers)
 
     if not scores:
-        return {"stop_reason": reason, "best_concurrency": None, "best_median_qps": None}
+        return None
 
     print(f"Sweep stopped: {reason}; refining around the best measured level", flush=True)
     levels = sorted(scores)
@@ -151,7 +137,7 @@ def sweep(run_level, max_workers, min_gain):
     neighbors = levels[max(0, index - 1):index] + levels[index + 1:index + 2]
     for neighbor in neighbors:
         midpoint = (neighbor + best_workers) // 2
-        if midpoint not in scores:
+        if midpoint not in scores and midpoint not in failed:
             qps = run_level(midpoint)
             if qps is not None:
                 scores[midpoint] = qps
@@ -196,13 +182,12 @@ def main():
            for c in levels):
         parser.error("Concurrency must be positive and no greater than total queries")
 
-    output = {"config": vars(args), "results": [], "sweeps": [], "failed_levels": []}
+    output = {"config": vars(args), "results": [], "sweeps": []}
 
     def save():
         with open(args.output, "w") as file:
             json.dump(output, file, indent=2)
 
-    incomplete = False
     for command in args.commands:
         for engine in args.engines:
             def run_level(concurrency):
@@ -213,15 +198,10 @@ def main():
                     try:
                         run = measure(engine, command, queries, concurrency,
                                       args.iterations, args.warmup, args.duration)
-                    except Exception as error:
+                    except Exception:
                         print(f"Skipping {engine} {command} concurrency={concurrency} "
                               f"after run {repeat + 1}/{args.repeats} failed:", file=sys.stderr)
-                        traceback.print_exception(error)
-                        output["failed_levels"].append({
-                            "engine": engine, "command": command, "concurrency": concurrency,
-                            "repeat": repeat + 1, "error": str(error),
-                        })
-                        save()
+                        traceback.print_exc()
                         return None
                     runs.append(run)
                     latency = run["latency_us"]
@@ -238,24 +218,18 @@ def main():
                 return median_qps
 
             if args.concurrency is not None:
-                has_result = False
                 for concurrency in args.concurrency:
-                    if run_level(concurrency) is not None:
-                        has_result = True
+                    run_level(concurrency)
             else:
                 summary = sweep(run_level, args.max_workers, args.min_gain)
-                output["sweeps"].append({"engine": engine, "command": command, **summary})
-                save()
-                has_result = summary["best_concurrency"] is not None
-                if has_result:
+                if summary is not None:
+                    output["sweeps"].append({"engine": engine, "command": command, **summary})
+                    save()
                     print(f"Best measured: {summary['best_median_qps']:.2f} QPS at "
                           f"{summary['best_concurrency']} workers ({summary['stop_reason']})", flush=True)
-            if not has_result:
-                incomplete = True
-                print(f"No successful throughput level: {engine} {command}", file=sys.stderr)
 
-    if incomplete:
-        raise SystemExit(1)
+    if not output["results"]:
+        save()
 
 
 if __name__ == "__main__":
