@@ -10,7 +10,8 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from throughput import main, measure, sweep
+from client import SearchClient
+from throughput import WorkerError, main, measure, sweep
 
 
 class ThroughputTests(unittest.TestCase):
@@ -91,23 +92,33 @@ class ThroughputTests(unittest.TestCase):
 
     def test_failure_during_warmup_releases_other_workers(self):
         clients = []
+        overlap = threading.Barrier(2, timeout=5)
 
         def create(engine):
             client = Mock()
-            client.query.return_value = None if not clients else 1
+
+            def query(text, command):
+                if client.query.call_count == 1:
+                    overlap.wait()
+                    if text == "b":
+                        return None
+                return 1
+
+            client.query.side_effect = query
             clients.append(client)
             return client
 
         with patch("throughput.SearchClient", side_effect=create):
-            with self.assertRaisesRegex(ValueError, "does not support"):
-                measure("fake", "COUNT", ["a"], 2, 2, 0)
+            with self.assertRaisesRegex(
+                WorkerError, "fake COUNT concurrency=2 worker=1: ValueError: .*does not support"
+            ) as raised:
+                measure("fake", "COUNT", ["a", "b"], 2, 2, 0)
+        self.assertIsInstance(raised.exception.__cause__, ValueError)
         for client in clients:
             client.close.assert_called_once()
             client.process.wait.assert_called_once()
 
     def test_real_pipe_protocol_and_process_cleanup(self):
-        from client import SearchClient
-
         clients = []
 
         def create(engine):
@@ -125,6 +136,22 @@ class ThroughputTests(unittest.TestCase):
         self.assertEqual(result["completed"], 9)
         self.assertTrue(all(c.process.poll() == 0 for c in clients))
 
+    def test_client_reports_eof_and_invalid_response(self):
+        cases = [
+            ("import os, signal; os.kill(os.getpid(), signal.SIGKILL)", -9, b""),
+            ("print('garbage', flush=True); sys.exit(7)", 7, b"garbage\n"),
+        ]
+        for reply, code, line in cases:
+            with self.subTest(reply=reply), subprocess.Popen(
+                [sys.executable, "-u", "-c", f"import sys; sys.stdin.readline(); {reply}"],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            ) as process:
+                client = SearchClient.__new__(SearchClient)
+                client.process = process
+                with self.assertRaises(RuntimeError) as raised:
+                    client.query("a", "COUNT")
+                self.assertIn(f"exit code={code}, last line={line!r}", str(raised.exception))
+
     def test_cli_saves_runs_and_median(self):
         with tempfile.TemporaryDirectory() as directory:
             queries = Path(directory) / "queries.jsonl"
@@ -140,6 +167,47 @@ class ThroughputTests(unittest.TestCase):
             result = json.loads(output.read_text())["results"][0]
             self.assertEqual(result["median_qps"], 20)
             self.assertEqual(result["runs"], runs)
+
+    def test_cli_skips_failed_levels_and_continues_with_other_pairs(self):
+        cases = [
+            (["--max-workers", "8"], {4}, [1, 2], False),
+            (["--max-workers", "8"], {1}, [], True),
+            (["--concurrency", "1", "2", "4"], {2}, [1, 4], False),
+        ]
+        for options, failures, good_levels, incomplete in cases:
+            with self.subTest(options=options, failures=failures), tempfile.TemporaryDirectory() as directory:
+                queries = Path(directory) / "queries.jsonl"
+                queries.write_text('{"query": "a", "tags": []}\n')
+                output = Path(directory) / "results.json"
+                argv = ["throughput.py", "fake", "other", "--queries", str(queries),
+                        "--commands", "TOP_10", "COUNT", "--output", str(output), *options]
+
+                def run(engine, command, queries, concurrency, *args):
+                    if engine == "fake" and command == "TOP_10" and concurrency in failures:
+                        raise WorkerError("worker=0: engine output closed")
+                    return {"qps": concurrency * 10, "latency_us": {"p50": 1, "p95": 2, "p99": 3}}
+
+                stderr = io.StringIO()
+                with patch.object(sys, "argv", argv), patch("throughput.measure", side_effect=run):
+                    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
+                        if incomplete:
+                            with self.assertRaises(SystemExit) as raised:
+                                main()
+                            self.assertEqual(raised.exception.code, 1)
+                        else:
+                            main()
+
+                data = json.loads(output.read_text())
+                self.assertEqual({r["concurrency"] for r in data["failed_levels"]}, failures)
+                self.assertIn("WorkerError: worker=0: engine output closed", stderr.getvalue())
+                self.assertEqual([r["concurrency"] for r in data["results"]
+                                  if (r["engine"], r["command"]) == ("fake", "TOP_10")], good_levels)
+                self.assertEqual({(r["engine"], r["command"]) for r in data["results"]
+                                  if (r["engine"], r["command"]) != ("fake", "TOP_10")},
+                                 {("fake", "COUNT"), ("other", "TOP_10"), ("other", "COUNT")})
+                if data["sweeps"]:
+                    self.assertEqual(data["sweeps"][0]["stop_reason"], "failed_level")
+                    self.assertEqual(data["sweeps"][0]["best_concurrency"], max(good_levels, default=None))
 
 
 if __name__ == "__main__":

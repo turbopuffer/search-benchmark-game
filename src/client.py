@@ -22,17 +22,33 @@ class SearchClient:
 
     def query(self, query, command):
         query_line = "%s\t%s\n" % (command, query)
-        self.process.stdin.write(query_line.encode("utf-8"))
-        self.process.stdin.flush()
-        recv = self.process.stdout.readline().strip()
-        if recv == b"UNSUPPORTED":
+        try:
+            self.process.stdin.write(query_line.encode("utf-8"))
+            self.process.stdin.flush()
+        except BrokenPipeError as error:
+            raise self._response_error("engine input closed", None) from error
+        line = self.process.stdout.readline()
+        if not line:
+            raise self._response_error("engine output closed (EOF)", line)
+        if line.strip() == b"UNSUPPORTED":
             return None
-        cnt = int(recv)
-        return cnt
+        try:
+            return int(line)
+        except ValueError as error:
+            raise self._response_error("expected an integer or UNSUPPORTED", line) from error
+
+    def _response_error(self, message, line):
+        try:
+            exit_code = self.process.wait(timeout=0.25)
+        except subprocess.TimeoutExpired:
+            exit_code = self.process.poll()
+        return RuntimeError(f"{message}; exit code={exit_code!r}, last line={line!r}")
 
     def close(self):
-        self.process.stdin.close()
-        self.process.stdout.close()
+        try:
+            self.process.stdin.close()
+        finally:
+            self.process.stdout.close()
 
 def drive(queries, client, command):
     for query in queries:

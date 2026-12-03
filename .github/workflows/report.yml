@@ -213,7 +213,19 @@ jobs:
           EOF
 
       - name: Run benchmarks
+        id: run_benchmarks
         run: make ${{ matrix.target }}
+
+      - name: Dump throughput failure diagnostics
+        if: ${{ always() && matrix.benchmark == 'throughput' && (steps.run_benchmarks.outcome == 'failure' || steps.run_benchmarks.outcome == 'success') }}
+        env:
+          BENCHMARK_OUTCOME: ${{ steps.run_benchmarks.outcome }}
+        run: |
+          if [ "$BENCHMARK_OUTCOME" = success ] && python3 -c 'import json, sys; sys.exit(bool(json.load(open("throughput-results.json"))["failed_levels"]))'; then
+            exit 0
+          fi
+          free -m
+          sudo dmesg -T | grep -i -E "oom|killed process" | tail -50 || true
 
       - name: Upload benchmark results
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -236,7 +248,7 @@ jobs:
 
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
 
     steps:
       - name: Check out code
@@ -263,4 +275,14 @@ jobs:
 
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
+
+      - name: Wait before retrying GitHub Pages deployment
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 10
+
+      - name: Retry GitHub Pages deployment
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
