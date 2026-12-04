@@ -105,12 +105,12 @@ def measure(engine, command, queries, concurrency, iterations, warmup, duration=
     }
 
 
-def sweep(run_level, max_workers, min_gain):
+def sweep(run_level, max_workers, min_gain, *, min_workers):
     scores = {}
     failed = set()
     best = 0
     stalled = 0
-    concurrency = 1
+    concurrency = min(min_workers, max_workers)
     while True:
         qps = run_level(concurrency)
         if qps is None:
@@ -153,6 +153,8 @@ def main():
     parser.add_argument("--commands", nargs="+", default=["TOP_10", "TOP_100", "TOP_1000", "COUNT"])
     parser.add_argument("--concurrency", nargs="+", type=int,
                         help="Explicit worker counts; omit for an automatic doubling sweep")
+    parser.add_argument("--min-workers", type=int, default=8,
+                        help="Starting worker count for the automatic sweep (default: 8, capped by --max-workers)")
     parser.add_argument("--max-workers", type=int, default=64)
     parser.add_argument("--min-gain", type=float, default=0.05,
                         help="Minimum QPS gain over the prior best (default: 0.05 = 5%%)")
@@ -161,8 +163,8 @@ def main():
                         help="Measured seconds per run (default: 60); drains in-flight requests")
     length.add_argument("--iterations", type=int,
                         help="Total passes over the query set per run, across all workers")
-    parser.add_argument("--warmup", type=float, default=60,
-                        help="Minimum warmup seconds per worker (at least one full pass)")
+    parser.add_argument("--warmup", type=float, default=20,
+                        help="Minimum warmup seconds per worker (default: 20; at least one full pass)")
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--output", default="throughput-results.json")
     args = parser.parse_args()
@@ -175,8 +177,8 @@ def main():
         parser.error("Warmup must be finite and nonnegative")
     if args.duration is not None and (not math.isfinite(args.duration) or args.duration <= 0):
         parser.error("Duration must be finite and positive")
-    if args.max_workers < 1 or not math.isfinite(args.min_gain) or args.min_gain <= 0:
-        parser.error("Max workers and minimum gain must be positive")
+    if min(args.min_workers, args.max_workers) < 1 or not math.isfinite(args.min_gain) or args.min_gain <= 0:
+        parser.error("Worker limits and minimum gain must be positive")
     levels = args.concurrency if args.concurrency is not None else [args.max_workers]
     if any(c < 1 or (args.iterations is not None and c > len(queries) * args.iterations)
            for c in levels):
@@ -221,7 +223,7 @@ def main():
                 for concurrency in args.concurrency:
                     run_level(concurrency)
             else:
-                summary = sweep(run_level, args.max_workers, args.min_gain)
+                summary = sweep(run_level, args.max_workers, args.min_gain, min_workers=args.min_workers)
                 if summary is not None:
                     output["sweeps"].append({"engine": engine, "command": command, **summary})
                     save()
