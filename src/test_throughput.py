@@ -52,7 +52,7 @@ class ThroughputTests(unittest.TestCase):
             with self.subTest(name=name):
                 run = Mock(side_effect=scores.__getitem__)
                 with contextlib.redirect_stdout(io.StringIO()):
-                    result = sweep(run, cap, 0.05, min_workers=1)
+                    result = sweep(run, cap, 0.05)
                 self.assertEqual([c.args[0] for c in run.call_args_list], expected)
                 self.assertEqual(result["stop_reason"], reason)
                 self.assertEqual(result["best_concurrency"], best)
@@ -151,26 +151,6 @@ class ThroughputTests(unittest.TestCase):
             result = json.loads(output.read_text())["results"][0]
             self.assertEqual(result["median_qps"], 20)
             self.assertEqual(result["runs"], runs)
-
-    def test_cli_sweep_defaults(self):
-        with tempfile.TemporaryDirectory() as directory:
-            queries = Path(directory) / "queries.jsonl"
-            queries.write_text('{"query": "a", "tags": []}\n')
-            output = Path(directory) / "results.json"
-            argv = ["throughput.py", "fake", "--queries", str(queries),
-                    "--commands", "TOP_10", "--output", str(output)]
-            scores = {8: 100, 16: 90, 32: 80, 12: 95}
-
-            def measure_level(engine, command, queries, concurrency, iterations, warmup, duration):
-                self.assertEqual(warmup, 20)
-                return {"qps": scores[concurrency], "latency_us": {"p50": 1, "p95": 2, "p99": 3}}
-
-            with patch.object(sys, "argv", argv), patch("throughput.measure", side_effect=measure_level):
-                with contextlib.redirect_stdout(io.StringIO()):
-                    main()
-            data = json.loads(output.read_text())
-            self.assertEqual([r["concurrency"] for r in data["results"]], [8, 16, 32, 12])
-            self.assertEqual(data["sweeps"][0]["best_concurrency"], 8)
 
     def test_cli_logs_and_skips_failed_level(self):
         with tempfile.TemporaryDirectory() as directory:

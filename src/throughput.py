@@ -105,7 +105,7 @@ def measure(engine, command, queries, concurrency, iterations, warmup, duration=
     }
 
 
-def sweep(run_level, max_workers, min_gain, *, min_workers):
+def sweep(run_level, max_workers, min_gain, min_workers=1):
     scores = {}
     failed = set()
     best = 0
