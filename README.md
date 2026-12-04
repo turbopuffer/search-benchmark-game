@@ -138,7 +138,8 @@ Run `src/throughput.py` to measure throughput after building the engines and ind
 python3 src/throughput.py tantivy-0.26 lucene-10.4.0
 ```
 
-The benchmark increases concurrency until throughput plateaus or reaches 64 workers.
+By default, the benchmark starts at 8 workers and increases concurrency until throughput
+plateaus or reaches 64 workers. Each level warms up for at least 20 seconds and one full query pass.
 The results are outputted in a `throughput-results.json` file. Use `--help` for options.
 
 `make throughput` uses the configured `ENGINES` and measures `TOP_10`, `TOP_100`,
