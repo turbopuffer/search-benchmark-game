@@ -27,6 +27,8 @@ for line in fileinput.input():
         filters.append("20%")
     if id_hash % 20 == 13:
         filters.append("5%")
+    if id_hash % 100 == 17:
+        filters.append("1%")
 
     doc_transformed = {
         "id": url,

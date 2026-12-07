@@ -25,6 +25,7 @@ public class DoQuery {
     private static final String EIGHTY_PERCENT_FILTER = "_FILTER_80%";
     private static final String TWENTY_PERCENT_FILTER = "_FILTER_20%";
     private static final String FIVE_PERCENT_FILTER = "_FILTER_5%";
+    private static final String ONE_PERCENT_FILTER = "_FILTER_1%";
 
     public static void main(String[] args) throws IOException, ParseException {
         final Path indexDir = Paths.get(args[0]);
@@ -52,6 +53,10 @@ public class DoQuery {
                 } else if (command.endsWith(FIVE_PERCENT_FILTER)) {
                     Query filter = new TermQuery(new Term("filter", "5%"));
                     command = command.substring(0, command.length() - FIVE_PERCENT_FILTER.length());
+                    query = new BooleanQuery.Builder().add(query, Occur.MUST).add(filter, Occur.FILTER).build();
+                } else if (command.endsWith(ONE_PERCENT_FILTER)) {
+                    Query filter = new TermQuery(new Term("filter", "1%"));
+                    command = command.substring(0, command.length() - ONE_PERCENT_FILTER.length());
                     query = new BooleanQuery.Builder().add(query, Occur.MUST).add(filter, Occur.FILTER).build();
                 }
                 final long count;

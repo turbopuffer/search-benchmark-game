@@ -163,12 +163,15 @@ fn main_inner(index_dir: &Path) -> tantivy::Result<()> {
             "TOP_10_FILTER_80%" => ("TOP_10", Some("80%")),
             "TOP_10_FILTER_20%" => ("TOP_10", Some("20%")),
             "TOP_10_FILTER_5%" => ("TOP_10", Some("5%")),
+            "TOP_10_FILTER_1%" => ("TOP_10", Some("1%")),
             "TOP_100_FILTER_80%" => ("TOP_100", Some("80%")),
             "TOP_100_FILTER_20%" => ("TOP_100", Some("20%")),
             "TOP_100_FILTER_5%" => ("TOP_100", Some("5%")),
+            "TOP_100_FILTER_1%" => ("TOP_100", Some("1%")),
             "TOP_1000_FILTER_80%" => ("TOP_1000", Some("80%")),
             "TOP_1000_FILTER_20%" => ("TOP_1000", Some("20%")),
             "TOP_1000_FILTER_5%" => ("TOP_1000", Some("5%")),
+            "TOP_1000_FILTER_1%" => ("TOP_1000", Some("1%")),
             _ => (command, None),
         };
         let query: Box<dyn Query> = query_parser.parse_query(fields[1])?;

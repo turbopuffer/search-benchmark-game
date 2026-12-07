@@ -37,16 +37,20 @@ async fn main() -> Result<(), anyhow::Error> {
             "TOP_10_FILTER_80%" => (10, Some("80%")),
             "TOP_10_FILTER_20%" => (10, Some("20%")),
             "TOP_10_FILTER_5%" => (10, Some("5%")),
+            "TOP_10_FILTER_1%" => (10, Some("1%")),
             "TOP_100_FILTER_80%" => (100, Some("80%")),
             "TOP_100_FILTER_20%" => (100, Some("20%")),
             "TOP_100_FILTER_5%" => (100, Some("5%")),
+            "TOP_100_FILTER_1%" => (100, Some("1%")),
             "TOP_1000_FILTER_80%" => (1000, Some("80%")),
             "TOP_1000_FILTER_20%" => (1000, Some("20%")),
             "TOP_1000_FILTER_5%" => (1000, Some("5%")),
+            "TOP_1000_FILTER_1%" => (1000, Some("1%")),
             "COUNT" => (0, None),
             "COUNT_FILTER_80%" => (0, Some("80%")),
             "COUNT_FILTER_20%" => (0, Some("20%")),
             "COUNT_FILTER_5%" => (0, Some("5%")),
+            "COUNT_FILTER_1%" => (0, Some("1%")),
             _ => {
                 println!("Unsupported command: {}", command);
                 continue;
