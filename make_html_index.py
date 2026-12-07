@@ -28,6 +28,11 @@ ANNOTATIONS = {
     '2026-01-08T10-48-04': { 'text': 'Use bit sets as backing storage for dense blocks', 'pr': 6473 },
     '2026-01-20T10-49-08': { 'text': 'Refactor MAXSCOREClause into a mix of a struct and an enum', 'pr': 6719 },
     '2026-01-22T10-49-43': { 'text': 'Add support for ranking by attribute', 'pr': 6695 },
+    '2026-09-30T11-51-50': 'Switch from ANN tree to segments',
+    '2026-10-14T11-48-28': { 'text': 'Better postings iterator', 'pr': 13241 },
+    '2026-10-28T11-50-54': { 'text': 'port sparse_maxscore/ code onto segments FTS', 'pr': 13901 },
+    '2026-11-13T11-15-52': { 'text': 'possibly scan non-essential clauses', 'pr': 14557 },
+    '2026-11-17T13-00-46': { 'text': 'speed up frame intersection via Lemire\'s V1 algorithm', 'pr': 14683 },
 }
 
 
