@@ -474,6 +474,116 @@ def generate_html(all_query_data, query_order, date_annotations, result_types, o
             }});
         }}
         
+
+        // Y axis that is linear up to `threshold` and logarithmic above it.
+        // Above the threshold, values map to T + K * ln(v / T), which is continuous at T.
+        // K is chosen per chart so that the log part takes at most LINLOG_LOG_FRACTION of the
+        // plot height (the slope change at T is marked by a dashed line).
+        const LINLOG_FACTOR = 2; // threshold = LINLOG_FACTOR x the last data point
+        const LINLOG_LOG_FRACTION = 0.3; // max share of the plot height used by the log part
+        class LinLogScale extends Chart.LinearScale {{
+            _threshold() {{
+                const t = this.options.threshold;
+                return (typeof t === 'number' && t > 0) ? t : Infinity;
+            }}
+            _fwd(v) {{
+                const t = this._threshold();
+                return v <= t ? v : t + (this._k || t) * Math.log(v / t);
+            }}
+            _inv(u) {{
+                const t = this._threshold();
+                return u <= t ? u : t * Math.exp((u - t) / (this._k || t));
+            }}
+            buildTicks() {{
+                const t = this._threshold();
+                const min = this.min;
+                this._dataMax = this.max;
+                // Pick K so that the log part uses at most LINLOG_LOG_FRACTION of the height
+                this._k = t;
+                if (this.max > t && t > min) {{
+                    const f = LINLOG_LOG_FRACTION;
+                    const k = (t - min) * f / (1 - f) / Math.log(this.max / t);
+                    this._k = Math.min(t, k);
+                }}
+                if (this.options.max === undefined) {{
+                    // 5% headroom at the top, measured in transformed space
+                    const lo = this._fwd(min), hi = this._fwd(this.max);
+                    this.max = this._inv(hi + (hi - lo) * 0.05);
+                }}
+                const max = this.max;
+                const ticks = [];
+                // Linear part: "nice" evenly spaced ticks
+                const linMax = Math.min(max, t);
+                const raw = (linMax - min) / 6;
+                if (raw > 0) {{
+                    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+                    const f = raw / mag;
+                    const step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+                    for (let v = Math.ceil(min / step) * step; v <= linMax + step * 1e-9; v += step) {{
+                        ticks.push({{ value: v }});
+                    }}
+                }}
+                // Log part: 1-2-5 ticks above the threshold
+                if (max > t) {{
+                    for (let e = Math.floor(Math.log10(t)); Math.pow(10, e) <= max; e++) {{
+                        for (const m of [1, 2, 5]) {{
+                            const v = m * Math.pow(10, e);
+                            if (v > t * 1.3 && v <= max) ticks.push({{ value: v }});
+                        }}
+                    }}
+                }}
+                return ticks;
+            }}
+            configure() {{
+                super.configure();
+                this._tStart = this._fwd(this.min);
+                this._tRange = (this._fwd(this.max) - this._tStart) || 1;
+            }}
+            getPixelForValue(value) {{
+                if (value === null || value === undefined || isNaN(value)) return NaN;
+                return this.getPixelForDecimal((this._fwd(value) - this._tStart) / this._tRange);
+            }}
+            getValueForPixel(pixel) {{
+                return this._inv(this._tStart + this.getDecimalForPixel(pixel) * this._tRange);
+            }}
+        }}
+        LinLogScale.id = 'linlog';
+        LinLogScale.defaults = {{
+            ticks: {{
+                callback: v => Number(v.toPrecision(3)).toLocaleString()
+            }}
+        }};
+        Chart.register(LinLogScale);
+
+        // Draw a dashed line where the Y axis switches from linear to log
+        Chart.register({{
+            id: 'linlogThreshold',
+            afterDatasetsDraw(chart) {{
+                const y = chart.scales.y;
+                if (!y || !(y instanceof LinLogScale)) return;
+                const t = y._threshold();
+                if (!(t < y._dataMax)) return;
+                const py = y.getPixelForValue(t);
+                const area = chart.chartArea;
+                const ctx = chart.ctx;
+                ctx.save();
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(area.left, py);
+                ctx.lineTo(area.right, py);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                ctx.font = '11px sans-serif';
+                ctx.textBaseline = 'bottom';
+                ctx.textAlign = 'right';
+                ctx.fillText('log scale above', area.right - 4, py - 2);
+                ctx.restore();
+            }}
+        }});
+
         // Store all chart data for all result types
         const allChartData = {all_chart_data_json};
         const resultTypes = {result_types_json};
@@ -533,10 +643,12 @@ def generate_html(all_query_data, query_order, date_annotations, result_types, o
                         return overallMin > 0 ? overallMin * 0.95 : 0; // 5% padding below minimum
                     }}
                     const newYAxisMin = calculateYAxisMin(data.latencies, lowerBounds);
+                    const newYAxisThreshold = data.latencies.length > 0 ? data.latencies[data.latencies.length - 1] * LINLOG_FACTOR : 0;
                     
                     // Update Y-axis minimum
                     if (instance.options.scales && instance.options.scales.y) {{
                         instance.options.scales.y.min = newYAxisMin;
+                        instance.options.scales.y.threshold = newYAxisThreshold;
                     }}
                     
                     // Update zoom limits to respect new Y-axis minimum
@@ -705,6 +817,7 @@ def generate_html(all_query_data, query_order, date_annotations, result_types, o
                     return overallMin > 0 ? overallMin * 0.95 : 0; // 5% padding below minimum
                 }}
                 const yAxisMin = calculateYAxisMin(latencies, lowerBounds);
+                const yAxisThreshold = latencies.length > 0 ? latencies[latencies.length - 1] * LINLOG_FACTOR : 0;
                 
                 // Build annotation configuration
                 const annotationConfig = {{
@@ -920,6 +1033,8 @@ def generate_html(all_query_data, query_order, date_annotations, result_types, o
                                 }}
                             }},
                             y: {{
+                                type: 'linlog',
+                                threshold: yAxisThreshold,
                                 display: true,
                                 title: {{
                                     display: true,
