@@ -1,0 +1,1319 @@
+{
+  "config": {
+    "engines": [
+      "turbopuffer",
+      "tantivy-0.26",
+      "lucene-10.4.0"
+    ],
+    "queries": "queries.txt",
+    "commands": [
+      "TOP_10",
+      "TOP_100",
+      "TOP_1000",
+      "COUNT"
+    ],
+    "concurrency": null,
+    "min_workers": 8,
+    "max_workers": 64,
+    "min_gain": 0.05,
+    "duration": 60,
+    "iterations": null,
+    "warmup": 20,
+    "repeats": 1,
+    "output": "throughput-results.json"
+  },
+  "results": [
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_10",
+      "concurrency": 8,
+      "median_qps": 2568.5780392284864,
+      "runs": [
+        {
+          "completed": 154121,
+          "elapsed_seconds": 60.002459588999955,
+          "qps": 2568.5780392284864,
+          "latency_us": {
+            "p50": 2344.1069997716113,
+            "p95": 9861.217999969085,
+            "p99": 12011.72100036274
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_10",
+      "concurrency": 16,
+      "median_qps": 4500.025601582129,
+      "runs": [
+        {
+          "completed": 270036,
+          "elapsed_seconds": 60.00765860199999,
+          "qps": 4500.025601582129,
+          "latency_us": {
+            "p50": 2636.8680000814493,
+            "p95": 11428.734999753942,
+            "p99": 14718.741000251612
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_10",
+      "concurrency": 32,
+      "median_qps": 5796.610521613656,
+      "runs": [
+        {
+          "completed": 347873,
+          "elapsed_seconds": 60.013174716999856,
+          "qps": 5796.610521613656,
+          "latency_us": {
+            "p50": 4286.086999854888,
+            "p95": 16026.718999910372,
+            "p99": 20523.21299970572
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_10",
+      "concurrency": 64,
+      "median_qps": 6320.676333498224,
+      "runs": [
+        {
+          "completed": 379362,
+          "elapsed_seconds": 60.01920996800027,
+          "qps": 6320.676333498224,
+          "latency_us": {
+            "p50": 8263.354000064282,
+            "p95": 24218.30899993438,
+            "p99": 35602.08899989448
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_10",
+      "concurrency": 48,
+      "median_qps": 6184.405796521242,
+      "runs": [
+        {
+          "completed": 371192,
+          "elapsed_seconds": 60.020640981999804,
+          "qps": 6184.405796521242,
+          "latency_us": {
+            "p50": 6242.636000024504,
+            "p95": 19851.79099983725,
+            "p99": 27232.29400044147
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_10",
+      "concurrency": 8,
+      "median_qps": 472.1857266927238,
+      "runs": [
+        {
+          "completed": 28335,
+          "elapsed_seconds": 60.00816712200003,
+          "qps": 472.1857266927238,
+          "latency_us": {
+            "p50": 2713.4910001223034,
+            "p95": 99812.38999989728,
+            "p99": 236897.701000089
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_10",
+      "concurrency": 16,
+      "median_qps": 861.3110923507276,
+      "runs": [
+        {
+          "completed": 51769,
+          "elapsed_seconds": 60.104880175999824,
+          "qps": 861.3110923507276,
+          "latency_us": {
+            "p50": 2945.5969997798093,
+            "p95": 110914.30199985552,
+            "p99": 262323.92100018845
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_10",
+      "concurrency": 32,
+      "median_qps": 1135.0291582971186,
+      "runs": [
+        {
+          "completed": 68398,
+          "elapsed_seconds": 60.26100695299965,
+          "qps": 1135.0291582971186,
+          "latency_us": {
+            "p50": 4176.130999894667,
+            "p95": 158912.92600008455,
+            "p99": 402671.61400015536
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_10",
+      "concurrency": 64,
+      "median_qps": 1125.196356873292,
+      "runs": [
+        {
+          "completed": 67869,
+          "elapsed_seconds": 60.31747222199965,
+          "qps": 1125.196356873292,
+          "latency_us": {
+            "p50": 8064.009000008809,
+            "p95": 320735.0389998283,
+            "p99": 813983.4230000816
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_10",
+      "concurrency": 24,
+      "median_qps": 987.4782750138372,
+      "runs": [
+        {
+          "completed": 59441,
+          "elapsed_seconds": 60.194742004999625,
+          "qps": 987.4782750138372,
+          "latency_us": {
+            "p50": 3339.077999953588,
+            "p95": 148434.96899993625,
+            "p99": 362001.7260000168
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_10",
+      "concurrency": 48,
+      "median_qps": 1125.3517308946289,
+      "runs": [
+        {
+          "completed": 67868,
+          "elapsed_seconds": 60.30825575400013,
+          "qps": 1125.3517308946289,
+          "latency_us": {
+            "p50": 6245.631999718171,
+            "p95": 177527.2740001128,
+            "p99": 748286.8249999229
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_10",
+      "concurrency": 8,
+      "median_qps": 2701.4226773507908,
+      "runs": [
+        {
+          "completed": 162102,
+          "elapsed_seconds": 60.00615947999995,
+          "qps": 2701.4226773507908,
+          "latency_us": {
+            "p50": 886.6969997143315,
+            "p95": 15270.428999883734,
+            "p99": 22387.27799976914
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_10",
+      "concurrency": 16,
+      "median_qps": 5133.8888621134765,
+      "runs": [
+        {
+          "completed": 308060,
+          "elapsed_seconds": 60.00519455599988,
+          "qps": 5133.8888621134765,
+          "latency_us": {
+            "p50": 927.855000099953,
+            "p95": 15794.90500034808,
+            "p99": 22819.48099971487
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_10",
+      "concurrency": 32,
+      "median_qps": 6574.838819773422,
+      "runs": [
+        {
+          "completed": 394633,
+          "elapsed_seconds": 60.021699515000364,
+          "qps": 6574.838819773422,
+          "latency_us": {
+            "p50": 1801.0359999607317,
+            "p95": 20811.967000099685,
+            "p99": 33403.15900004498
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_10",
+      "concurrency": 64,
+      "median_qps": 4266.558512872483,
+      "runs": [
+        {
+          "completed": 256226,
+          "elapsed_seconds": 60.054491043999406,
+          "qps": 4266.558512872483,
+          "latency_us": {
+            "p50": 10544.95400057931,
+            "p95": 40907.08599960635,
+            "p99": 83974.83400040073
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_10",
+      "concurrency": 24,
+      "median_qps": 6110.532840511644,
+      "runs": [
+        {
+          "completed": 366825,
+          "elapsed_seconds": 60.0315896459997,
+          "qps": 6110.532840511644,
+          "latency_us": {
+            "p50": 1105.5280001528445,
+            "p95": 18061.796999973012,
+            "p99": 31047.522999870125
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_10",
+      "concurrency": 48,
+      "median_qps": 4914.788943272202,
+      "runs": [
+        {
+          "completed": 295089,
+          "elapsed_seconds": 60.04103195599964,
+          "qps": 4914.788943272202,
+          "latency_us": {
+            "p50": 7381.13199986401,
+            "p95": 28042.350999385235,
+            "p99": 42381.26000018383
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_100",
+      "concurrency": 8,
+      "median_qps": 1986.6916414090817,
+      "runs": [
+        {
+          "completed": 119206,
+          "elapsed_seconds": 60.00226583499989,
+          "qps": 1986.6916414090817,
+          "latency_us": {
+            "p50": 3012.174999639683,
+            "p95": 13270.489999740676,
+            "p99": 14280.108000093605
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_100",
+      "concurrency": 16,
+      "median_qps": 3402.4226178930608,
+      "runs": [
+        {
+          "completed": 204162,
+          "elapsed_seconds": 60.00489149299938,
+          "qps": 3402.4226178930608,
+          "latency_us": {
+            "p50": 3446.841999902972,
+            "p95": 15050.687000439211,
+            "p99": 18382.564000603452
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_100",
+      "concurrency": 32,
+      "median_qps": 4340.531653614162,
+      "runs": [
+        {
+          "completed": 260512,
+          "elapsed_seconds": 60.01845414099989,
+          "qps": 4340.531653614162,
+          "latency_us": {
+            "p50": 5813.304000184871,
+            "p95": 21171.658999264764,
+            "p99": 25348.84700071416
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_100",
+      "concurrency": 64,
+      "median_qps": 4811.558153586927,
+      "runs": [
+        {
+          "completed": 288812,
+          "elapsed_seconds": 60.024630437999804,
+          "qps": 4811.558153586927,
+          "latency_us": {
+            "p50": 10995.36000037915,
+            "p95": 30730.82900027657,
+            "p99": 44852.578999780235
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_100",
+      "concurrency": 48,
+      "median_qps": 4719.287242933516,
+      "runs": [
+        {
+          "completed": 283243,
+          "elapsed_seconds": 60.0181733849995,
+          "qps": 4719.287242933516,
+          "latency_us": {
+            "p50": 8230.350000303588,
+            "p95": 25620.616999731283,
+            "p99": 33726.13200008345
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_100",
+      "concurrency": 8,
+      "median_qps": 366.1997190657129,
+      "runs": [
+        {
+          "completed": 22023,
+          "elapsed_seconds": 60.13931429600052,
+          "qps": 366.1997190657129,
+          "latency_us": {
+            "p50": 3400.8960001301602,
+            "p95": 153198.21499997488,
+            "p99": 279384.59500001045
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_100",
+      "concurrency": 16,
+      "median_qps": 673.9112586144647,
+      "runs": [
+        {
+          "completed": 40605,
+          "elapsed_seconds": 60.2527402249998,
+          "qps": 673.9112586144647,
+          "latency_us": {
+            "p50": 3679.2199998672004,
+            "p95": 167048.70400008076,
+            "p99": 304997.00700056565
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_100",
+      "concurrency": 32,
+      "median_qps": 882.0630506890072,
+      "runs": [
+        {
+          "completed": 53206,
+          "elapsed_seconds": 60.31995100400036,
+          "qps": 882.0630506890072,
+          "latency_us": {
+            "p50": 6049.31799989572,
+            "p95": 241537.49299966876,
+            "p99": 470784.86000009434
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_100",
+      "concurrency": 64,
+      "median_qps": 875.3279048624312,
+      "runs": [
+        {
+          "completed": 52852,
+          "elapsed_seconds": 60.37965853300011,
+          "qps": 875.3279048624312,
+          "latency_us": {
+            "p50": 10679.906999939703,
+            "p95": 481497.2570002283,
+            "p99": 954510.0870000169
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_100",
+      "concurrency": 24,
+      "median_qps": 773.0687281585382,
+      "runs": [
+        {
+          "completed": 46584,
+          "elapsed_seconds": 60.25854921200062,
+          "qps": 773.0687281585382,
+          "latency_us": {
+            "p50": 4431.484000633645,
+            "p95": 225291.30699967936,
+            "p99": 424342.77099982864
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_100",
+      "concurrency": 48,
+      "median_qps": 880.0562186113874,
+      "runs": [
+        {
+          "completed": 53075,
+          "elapsed_seconds": 60.30864719500005,
+          "qps": 880.0562186113874,
+          "latency_us": {
+            "p50": 7624.691000273742,
+            "p95": 284340.76699977595,
+            "p99": 870387.9209997468
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_100",
+      "concurrency": 8,
+      "median_qps": 2032.785398955615,
+      "runs": [
+        {
+          "completed": 121972,
+          "elapsed_seconds": 60.0023987099994,
+          "qps": 2032.785398955615,
+          "latency_us": {
+            "p50": 1564.0040001017042,
+            "p95": 19526.25500052818,
+            "p99": 28105.919999688922
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_100",
+      "concurrency": 16,
+      "median_qps": 3791.4451206735203,
+      "runs": [
+        {
+          "completed": 227508,
+          "elapsed_seconds": 60.00561600099991,
+          "qps": 3791.4451206735203,
+          "latency_us": {
+            "p50": 1642.5209996668855,
+            "p95": 20387.18499989045,
+            "p99": 29430.962999867916
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_100",
+      "concurrency": 32,
+      "median_qps": 4890.133847357394,
+      "runs": [
+        {
+          "completed": 293576,
+          "elapsed_seconds": 60.034348580999904,
+          "qps": 4890.133847357394,
+          "latency_us": {
+            "p50": 2719.5470001970534,
+            "p95": 28914.079000060156,
+            "p99": 44443.88299998536
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_100",
+      "concurrency": 64,
+      "median_qps": 3475.6620221925536,
+      "runs": [
+        {
+          "completed": 208719,
+          "elapsed_seconds": 60.05158115700033,
+          "qps": 3475.6620221925536,
+          "latency_us": {
+            "p50": 12485.58499992214,
+            "p95": 50457.66100010951,
+            "p99": 116547.96799939504
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_100",
+      "concurrency": 24,
+      "median_qps": 4462.819601796595,
+      "runs": [
+        {
+          "completed": 267941,
+          "elapsed_seconds": 60.03850119600065,
+          "qps": 4462.819601796595,
+          "latency_us": {
+            "p50": 2109.7599992572214,
+            "p95": 25026.444000104675,
+            "p99": 40312.12999962008
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_100",
+      "concurrency": 48,
+      "median_qps": 3833.336866765824,
+      "runs": [
+        {
+          "completed": 230212,
+          "elapsed_seconds": 60.055248990999644,
+          "qps": 3833.336866765824,
+          "latency_us": {
+            "p50": 8217.603999582934,
+            "p95": 38651.89400039526,
+            "p99": 68640.73799988546
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_1000",
+      "concurrency": 8,
+      "median_qps": 1069.3855264177157,
+      "runs": [
+        {
+          "completed": 64166,
+          "elapsed_seconds": 60.00268230200072,
+          "qps": 1069.3855264177157,
+          "latency_us": {
+            "p50": 6035.116999555612,
+            "p95": 19181.647000550583,
+            "p99": 22672.134000458755
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_1000",
+      "concurrency": 16,
+      "median_qps": 1840.0718127895798,
+      "runs": [
+        {
+          "completed": 110420,
+          "elapsed_seconds": 60.008527511000466,
+          "qps": 1840.0718127895798,
+          "latency_us": {
+            "p50": 7036.902000436385,
+            "p95": 21965.034000459127,
+            "p99": 26940.94700018468
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_1000",
+      "concurrency": 32,
+      "median_qps": 2442.5518422380746,
+      "runs": [
+        {
+          "completed": 146612,
+          "elapsed_seconds": 60.02410981199955,
+          "qps": 2442.5518422380746,
+          "latency_us": {
+            "p50": 10642.336999808322,
+            "p95": 32510.387000002083,
+            "p99": 39673.57700003049
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_1000",
+      "concurrency": 64,
+      "median_qps": 2564.033286919364,
+      "runs": [
+        {
+          "completed": 153946,
+          "elapsed_seconds": 60.04056218200003,
+          "qps": 2564.033286919364,
+          "latency_us": {
+            "p50": 21519.905999412003,
+            "p95": 52469.526999630034,
+            "p99": 74172.53800031176
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_1000",
+      "concurrency": 48,
+      "median_qps": 2535.7945708343223,
+      "runs": [
+        {
+          "completed": 152237,
+          "elapsed_seconds": 60.035225941000135,
+          "qps": 2535.7945708343223,
+          "latency_us": {
+            "p50": 15989.339000043401,
+            "p95": 41881.76299976476,
+            "p99": 55823.43900005071
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_1000",
+      "concurrency": 8,
+      "median_qps": 278.33399169819097,
+      "runs": [
+        {
+          "completed": 16758,
+          "elapsed_seconds": 60.20824081800038,
+          "qps": 278.33399169819097,
+          "latency_us": {
+            "p50": 5697.240999325004,
+            "p95": 222399.96000007523,
+            "p99": 323693.83399964136
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_1000",
+      "concurrency": 16,
+      "median_qps": 511.97649362482184,
+      "runs": [
+        {
+          "completed": 30839,
+          "elapsed_seconds": 60.235187326000414,
+          "qps": 511.97649362482184,
+          "latency_us": {
+            "p50": 6146.766999336251,
+            "p95": 241913.33999988274,
+            "p99": 353045.3479997959
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_1000",
+      "concurrency": 32,
+      "median_qps": 667.1866208605995,
+      "runs": [
+        {
+          "completed": 40225,
+          "elapsed_seconds": 60.290477569999894,
+          "qps": 667.1866208605995,
+          "latency_us": {
+            "p50": 9742.421000737522,
+            "p95": 352249.7080002722,
+            "p99": 551736.5679997965
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_1000",
+      "concurrency": 64,
+      "median_qps": 663.5392769739586,
+      "runs": [
+        {
+          "completed": 40120,
+          "elapsed_seconds": 60.4636400469999,
+          "qps": 663.5392769739586,
+          "latency_us": {
+            "p50": 19726.30599993863,
+            "p95": 705388.1640003965,
+            "p99": 1121329.0149999012
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_1000",
+      "concurrency": 24,
+      "median_qps": 581.78523662247,
+      "runs": [
+        {
+          "completed": 35104,
+          "elapsed_seconds": 60.33841663599924,
+          "qps": 581.78523662247,
+          "latency_us": {
+            "p50": 8593.943000050785,
+            "p95": 332215.73199989507,
+            "p99": 498180.3070004389
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_1000",
+      "concurrency": 48,
+      "median_qps": 664.7315311389987,
+      "runs": [
+        {
+          "completed": 40146,
+          "elapsed_seconds": 60.39430675299991,
+          "qps": 664.7315311389987,
+          "latency_us": {
+            "p50": 13576.633999946353,
+            "p95": 409413.95699974237,
+            "p99": 1023920.2690008824
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_1000",
+      "concurrency": 8,
+      "median_qps": 1360.5241302517832,
+      "runs": [
+        {
+          "completed": 81638,
+          "elapsed_seconds": 60.00481592699998,
+          "qps": 1360.5241302517832,
+          "latency_us": {
+            "p50": 2999.2879999554134,
+            "p95": 25182.097999277175,
+            "p99": 34586.292000312824
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_1000",
+      "concurrency": 16,
+      "median_qps": 2500.999820380682,
+      "runs": [
+        {
+          "completed": 150134,
+          "elapsed_seconds": 60.02959247599938,
+          "qps": 2500.999820380682,
+          "latency_us": {
+            "p50": 3213.5229994310066,
+            "p95": 27160.151999851223,
+            "p99": 37367.66899965005
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_1000",
+      "concurrency": 32,
+      "median_qps": 3024.3657634631063,
+      "runs": [
+        {
+          "completed": 181607,
+          "elapsed_seconds": 60.04796185499981,
+          "qps": 3024.3657634631063,
+          "latency_us": {
+            "p50": 5261.035999865271,
+            "p95": 42631.590999917535,
+            "p99": 60989.805999270175
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_1000",
+      "concurrency": 64,
+      "median_qps": 2166.2581964579517,
+      "runs": [
+        {
+          "completed": 130291,
+          "elapsed_seconds": 60.14564663300007,
+          "qps": 2166.2581964579517,
+          "latency_us": {
+            "p50": 16490.430999510863,
+            "p95": 104869.36200049968,
+            "p99": 217747.39200009208
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_1000",
+      "concurrency": 24,
+      "median_qps": 2816.4413453878133,
+      "runs": [
+        {
+          "completed": 169109,
+          "elapsed_seconds": 60.043501447999915,
+          "qps": 2816.4413453878133,
+          "latency_us": {
+            "p50": 4237.314000420156,
+            "p95": 37586.0019994434,
+            "p99": 54614.727999251045
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_1000",
+      "concurrency": 48,
+      "median_qps": 2565.9158666145963,
+      "runs": [
+        {
+          "completed": 154144,
+          "elapsed_seconds": 60.07367661799981,
+          "qps": 2565.9158666145963,
+          "latency_us": {
+            "p50": 9922.529999130347,
+            "p95": 63786.58300036477,
+            "p99": 135058.4860001618
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "COUNT",
+      "concurrency": 8,
+      "median_qps": 1303.24814028117,
+      "runs": [
+        {
+          "completed": 78198,
+          "elapsed_seconds": 60.00238755999999,
+          "qps": 1303.24814028117,
+          "latency_us": {
+            "p50": 3361.983000104374,
+            "p95": 29225.00700060482,
+            "p99": 31068.524999682268
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "COUNT",
+      "concurrency": 16,
+      "median_qps": 2307.9601912255625,
+      "runs": [
+        {
+          "completed": 138480,
+          "elapsed_seconds": 60.00103490800029,
+          "qps": 2307.9601912255625,
+          "latency_us": {
+            "p50": 4002.330999355763,
+            "p95": 31612.14099964127,
+            "p99": 34252.862999892386
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "COUNT",
+      "concurrency": 32,
+      "median_qps": 3125.2085404003647,
+      "runs": [
+        {
+          "completed": 187626,
+          "elapsed_seconds": 60.036313601000074,
+          "qps": 3125.2085404003647,
+          "latency_us": {
+            "p50": 6399.7549996202,
+            "p95": 42724.44599973824,
+            "p99": 50228.04300006101
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "COUNT",
+      "concurrency": 64,
+      "median_qps": 3323.0799272001695,
+      "runs": [
+        {
+          "completed": 199534,
+          "elapsed_seconds": 60.04489942199962,
+          "qps": 3323.0799272001695,
+          "latency_us": {
+            "p50": 14195.286999893142,
+            "p95": 58456.476999708684,
+            "p99": 83483.33400044794
+          }
+        }
+      ]
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "COUNT",
+      "concurrency": 48,
+      "median_qps": 3257.255444587256,
+      "runs": [
+        {
+          "completed": 195544,
+          "elapsed_seconds": 60.033363464000104,
+          "qps": 3257.255444587256,
+          "latency_us": {
+            "p50": 10233.130999949935,
+            "p95": 51008.19200015394,
+            "p99": 65229.599000304006
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "COUNT",
+      "concurrency": 8,
+      "median_qps": 1108.9309352939415,
+      "runs": [
+        {
+          "completed": 66556,
+          "elapsed_seconds": 60.018165137000324,
+          "qps": 1108.9309352939415,
+          "latency_us": {
+            "p50": 1968.3089994941838,
+            "p95": 41520.85599980637,
+            "p99": 47292.73200064199
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "COUNT",
+      "concurrency": 16,
+      "median_qps": 2031.6962790566538,
+      "runs": [
+        {
+          "completed": 121991,
+          "elapsed_seconds": 60.04391564699927,
+          "qps": 2031.6962790566538,
+          "latency_us": {
+            "p50": 2156.6440000242437,
+            "p95": 45645.14599951508,
+            "p99": 52194.25799987221
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "COUNT",
+      "concurrency": 32,
+      "median_qps": 2470.9010918874355,
+      "runs": [
+        {
+          "completed": 148379,
+          "elapsed_seconds": 60.05056231799972,
+          "qps": 2470.9010918874355,
+          "latency_us": {
+            "p50": 3531.9849994266406,
+            "p95": 75841.34499938955,
+            "p99": 89784.00499927375
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "COUNT",
+      "concurrency": 64,
+      "median_qps": 2526.6746053172637,
+      "runs": [
+        {
+          "completed": 151759,
+          "elapsed_seconds": 60.06274004599982,
+          "qps": 2526.6746053172637,
+          "latency_us": {
+            "p50": 7568.2000006054295,
+            "p95": 140836.5520001098,
+            "p99": 182034.0579997719
+          }
+        }
+      ]
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "COUNT",
+      "concurrency": 48,
+      "median_qps": 2501.0898438429917,
+      "runs": [
+        {
+          "completed": 150215,
+          "elapsed_seconds": 60.05981767100002,
+          "qps": 2501.0898438429917,
+          "latency_us": {
+            "p50": 5614.859999695909,
+            "p95": 86928.43600056221,
+            "p99": 167189.8680006052
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "COUNT",
+      "concurrency": 8,
+      "median_qps": 3963.0440023789165,
+      "runs": [
+        {
+          "completed": 237796,
+          "elapsed_seconds": 60.003371109999534,
+          "qps": 3963.0440023789165,
+          "latency_us": {
+            "p50": 1114.5409998789546,
+            "p95": 12093.856999854324,
+            "p99": 12736.13800003659
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "COUNT",
+      "concurrency": 16,
+      "median_qps": 7213.462219089251,
+      "runs": [
+        {
+          "completed": 432897,
+          "elapsed_seconds": 60.01237503599987,
+          "qps": 7213.462219089251,
+          "latency_us": {
+            "p50": 1225.158000124793,
+            "p95": 12926.05500020727,
+            "p99": 14066.073999856599
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "COUNT",
+      "concurrency": 32,
+      "median_qps": 7961.777068356491,
+      "runs": [
+        {
+          "completed": 477897,
+          "elapsed_seconds": 60.02391123199959,
+          "qps": 7961.777068356491,
+          "latency_us": {
+            "p50": 2285.557000504923,
+            "p95": 18554.491000031703,
+            "p99": 21986.4079999752
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "COUNT",
+      "concurrency": 64,
+      "median_qps": 6501.951981527802,
+      "runs": [
+        {
+          "completed": 390343,
+          "elapsed_seconds": 60.034740507000606,
+          "qps": 6501.951981527802,
+          "latency_us": {
+            "p50": 7643.723000001046,
+            "p95": 25557.627001035144,
+            "p99": 36050.6280003392
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "COUNT",
+      "concurrency": 24,
+      "median_qps": 8024.510963254321,
+      "runs": [
+        {
+          "completed": 481638,
+          "elapsed_seconds": 60.020853882000665,
+          "qps": 8024.510963254321,
+          "latency_us": {
+            "p50": 1652.9950007679872,
+            "p95": 15213.265000056708,
+            "p99": 20338.74399967317
+          }
+        }
+      ]
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "COUNT",
+      "concurrency": 48,
+      "median_qps": 6622.358785753105,
+      "runs": [
+        {
+          "completed": 397565,
+          "elapsed_seconds": 60.03374520500074,
+          "qps": 6622.358785753105,
+          "latency_us": {
+            "p50": 5446.041999675799,
+            "p95": 20090.825999432127,
+            "p99": 26749.22199912544
+          }
+        }
+      ]
+    }
+  ],
+  "sweeps": [
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_10",
+      "stop_reason": "worker_cap",
+      "best_concurrency": 64,
+      "best_median_qps": 6320.676333498224
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_10",
+      "stop_reason": "worker_cap",
+      "best_concurrency": 32,
+      "best_median_qps": 1135.0291582971186
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_10",
+      "stop_reason": "worker_cap",
+      "best_concurrency": 32,
+      "best_median_qps": 6574.838819773422
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_100",
+      "stop_reason": "worker_cap",
+      "best_concurrency": 64,
+      "best_median_qps": 4811.558153586927
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_100",
+      "stop_reason": "worker_cap",
+      "best_concurrency": 32,
+      "best_median_qps": 882.0630506890072
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_100",
+      "stop_reason": "worker_cap",
+      "best_concurrency": 32,
+      "best_median_qps": 4890.133847357394
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "TOP_1000",
+      "stop_reason": "worker_cap",
+      "best_concurrency": 64,
+      "best_median_qps": 2564.033286919364
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "TOP_1000",
+      "stop_reason": "worker_cap",
+      "best_concurrency": 32,
+      "best_median_qps": 667.1866208605995
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "TOP_1000",
+      "stop_reason": "worker_cap",
+      "best_concurrency": 32,
+      "best_median_qps": 3024.3657634631063
+    },
+    {
+      "engine": "turbopuffer",
+      "command": "COUNT",
+      "stop_reason": "worker_cap",
+      "best_concurrency": 64,
+      "best_median_qps": 3323.0799272001695
+    },
+    {
+      "engine": "tantivy-0.26",
+      "command": "COUNT",
+      "stop_reason": "worker_cap",
+      "best_concurrency": 64,
+      "best_median_qps": 2526.6746053172637
+    },
+    {
+      "engine": "lucene-10.4.0",
+      "command": "COUNT",
+      "stop_reason": "worker_cap",
+      "best_concurrency": 24,
+      "best_median_qps": 8024.510963254321
+    }
+  ]
+}
