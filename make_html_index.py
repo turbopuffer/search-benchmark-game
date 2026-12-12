@@ -775,19 +775,19 @@ def generate_html(all_query_data, query_order, date_annotations, result_types, o
             <div class="stats">
                 <div class="stat-item">
                     <span class="stat-label">Avg:</span>
-                    <span>{avg_latency:.2f} ms</span>
+                    <span>{avg_latency:.2f} μs</span>
                 </div>
                 <div class="stat-item">
                     <span class="stat-label">Std Dev:</span>
-                    <span>{avg_stddev:.2f} ms</span>
+                    <span>{avg_stddev:.2f} μs</span>
                 </div>
                 <div class="stat-item">
                     <span class="stat-label">Min:</span>
-                    <span>{min_latency:.2f} ms</span>
+                    <span>{min_latency:.2f} μs</span>
                 </div>
                 <div class="stat-item">
                     <span class="stat-label">Max:</span>
-                    <span>{max_latency:.2f} ms</span>
+                    <span>{max_latency:.2f} μs</span>
                 </div>
                 <div class="stat-item">
                     <span class="stat-label">Data Points:</span>
@@ -956,7 +956,7 @@ def generate_html(all_query_data, query_order, date_annotations, result_types, o
                                             const currentLatencies = chartInstance._latencies || latencies;
                                             const currentStddevs = chartInstance._stddevs || stddevs;
                                             if (idx >= 0 && idx < currentLatencies.length && idx < currentStddevs.length) {{
-                                                return 'Avg Latency: ' + currentLatencies[idx].toFixed(2) + ' ms (±' + currentStddevs[idx].toFixed(2) + ' ms)';
+                                                return 'Avg Latency: ' + currentLatencies[idx].toFixed(2) + ' μs (±' + currentStddevs[idx].toFixed(2) + ' μs)';
                                             }}
                                         }}
                                         return '';
@@ -1038,7 +1038,7 @@ def generate_html(all_query_data, query_order, date_annotations, result_types, o
                                 display: true,
                                 title: {{
                                     display: true,
-                                    text: 'Latency (ms)'
+                                    text: 'Latency (μs)'
                                 }},
                                 beginAtZero: false,
                                 min: yAxisMin
@@ -1151,7 +1151,7 @@ def generate_html(all_query_data, query_order, date_annotations, result_types, o
     output_path.parent.mkdir(parents=True, exist_ok=True)
     
     # Write HTML file
-    with open(output_file, 'w') as f:
+    with open(output_file, 'w', encoding='utf-8') as f:
         f.write(html_content)
     
     print(f"HTML page generated: {output_file}")
