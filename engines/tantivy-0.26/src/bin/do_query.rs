@@ -2,9 +2,10 @@
 extern crate tantivy;
 
 use tantivy::collector::{Collector, Count, SegmentCollector, TopDocs};
-use tantivy::query::{QueryParser, Weight};
+use tantivy::query::{BooleanQuery, ConstScoreQuery, Occur, Query, QueryParser, TermQuery, Weight};
+use tantivy::schema::IndexRecordOption;
 use tantivy::tokenizer::TokenizerManager;
-use tantivy::{DocId, Index, Order, Score, SegmentReader, TERMINATED};
+use tantivy::{DocId, Index, Order, Score, SegmentReader, Term, TERMINATED};
 
 use std::collections::BinaryHeap;
 use std::env;
@@ -145,6 +146,7 @@ fn main_inner(index_dir: &Path) -> tantivy::Result<()> {
         vec![text_field],
         TokenizerManager::default(),
     );
+    let filter_field = index.schema().get_field("filter").ok();
     let reader = index.reader()?;
     let searcher = reader.searcher();
 
@@ -157,8 +159,32 @@ fn main_inner(index_dir: &Path) -> tantivy::Result<()> {
             2,
             "Expected a line in the format <COMMAND> query."
         );
-        let command = fields[0];
-        let query = query_parser.parse_query(fields[1])?;
+        // Commands like `TOP_100_FILTER_5%` run `TOP_100` on documents whose
+        // `filter` field contains `5%`.
+        let (command, filter) = match fields[0].split_once("_FILTER_") {
+            Some((command, filter)) => (command, Some(filter)),
+            None => (fields[0], None),
+        };
+        let query: Box<dyn Query> = query_parser.parse_query(fields[1])?;
+        let query: Box<dyn Query> = match filter {
+            Some(filter) => {
+                let filter_field = filter_field.expect("no filter field, re-index needed");
+                Box::new(BooleanQuery::new(vec![
+                    (Occur::Must, query),
+                    (
+                        Occur::Must,
+                        Box::new(ConstScoreQuery::new(
+                            Box::new(TermQuery::new(
+                                Term::from_field_text(filter_field, filter),
+                                IndexRecordOption::Basic,
+                            )),
+                            0f32,
+                        )),
+                    ),
+                ]))
+            }
+            None => query,
+        };
         let count;
         match command {
             "COUNT" => {
