@@ -33,6 +33,9 @@ ANNOTATIONS = {
     '2026-10-28T11-50-54': { 'text': 'port sparse_maxscore/ code onto segments FTS', 'pr': 13901 },
     '2026-11-13T11-15-52': { 'text': 'possibly scan non-essential clauses', 'pr': 14557 },
     '2026-11-17T13-00-46': { 'text': 'speed up frame intersection via Lemire\'s V1 algorithm', 'pr': 14683 },
+    '2026-12-10T12-20-59': { 'text': 'query planning: add cost and selectivity estimates on filters and text clauses', 'pr': 15701 },
+    '2026-12-11T12-21-41': { 'text': 'avoid full mask popcounts in lazy inverted-index prefilters', 'pr': 16041 },
+    '2026-12-12T12-19-01': { 'text': 'simplify MaskWindow::set_positions', 'pr': 16147 },
 }
 
 
