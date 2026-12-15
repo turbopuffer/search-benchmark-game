@@ -92,6 +92,12 @@ jobs:
           export RUSTFLAGS="$RUSTFLAGS -C target-cpu=native"
           # Ensure we wait for reindex after full compaction to complete.
           sed -i 's/^\(wait_for_indexing_to_finish = \).*/\1true/' settings/default.toml
+          api_key_sha256=$(printf %s "$TURBOPUFFER_API_KEY" | openssl dgst -sha256 -binary | base64)
+          mkdir -p settings/overrides
+          cat > settings/overrides/default.toml <<EOF
+          [authentication.allowed_api_keys_sha256]
+          "$TURBOPUFFER_API_KEY" = ["$api_key_sha256"]
+          EOF
 
           # Build and run tpuf.
           cargo build --release --bin tpuf
