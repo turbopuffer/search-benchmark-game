@@ -97,6 +97,23 @@ jobs:
           cat > settings/overrides/default.toml <<EOF
           [authentication.allowed_api_keys_sha256]
           "$TURBOPUFFER_API_KEY" = ["$api_key_sha256"]
+
+          [segments]
+          # FTS-only benchmark namespace: skip legacy dual-write LSM/BM25 indexing
+          # and unlock pipelined concurrent segment builds.
+          segment_primary_for_vector_implicit = true
+          indexing_concurrency_auto = true
+          # Avoid automatic intermediate merges before the explicit segments-full-merge step.
+          merge_enabled = false
+
+          [storage]
+          # Don't re-encode V4 data blocks as V2 for unused statsd size metrics.
+          sstable_v2_shadow_stats = false
+
+          [indexing]
+          # Produce ~16-24 batches to utilize more of the runner's 32 cores in parallel.
+          batch_size_bytes = 500_000_000
+          reindex_debounce_seconds = 1
           EOF
 
           # Build and run tpuf.
